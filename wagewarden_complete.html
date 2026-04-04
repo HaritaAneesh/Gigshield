@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WageWarden — Predictive Income Protection · Kerala</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03080F;--bg2:#060E1A;--bg3:#0A1628;
+  --card:#0D1E35;--card2:#112642;--card3:#16304F;
+  --accent:#00E5B5;--accent2:#00B88F;--accent3:#008A6A;
+  --gold:#F5C400;--gold2:#C49A00;
+  --red:#FF3B5C;--red2:#CC2D49;
+  --blue:#4A9EFF;--blue2:#2B7FE8;
+  --purple:#A855F7;--purple2:#7C3AED;
+  --text:#DFF0F7;--text2:#7A9BB8;--text3:#3D5A73;
+  --border:#152D47;--border2:#1E3F60;
+  --success:#00D47A;--warn:#FF8C00;
+  --font:'Sora',sans-serif;--mono:'Space Mono',monospace;
+  --r:12px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── SHELL ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.content{flex:1;overflow-y:auto;background:var(--bg)}
+
+/* ── BRAND ── */
+.brand{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.brand-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent3),var(--accent));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand-name{font-size:17px;font-weight:700;letter-spacing:-0.5px;color:#fff}
+.brand-sub{font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-family:var(--mono)}
+.db-status{display:inline-flex;align-items:center;gap:5px;font-size:10px;background:rgba(0,229,181,0.08);color:var(--accent);border:1px solid rgba(0,229,181,0.2);padding:3px 8px;border-radius:20px;margin-top:6px;font-family:var(--mono)}
+.db-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+
+/* ── NAV ── */
+.nav-section{padding:12px 0 0}
+.nav-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:0 16px 5px;font-family:var(--mono)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:12px;color:var(--text2);transition:all 0.15s;border-left:2px solid transparent;position:relative;font-weight:500}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.nav-item.active{color:#fff;background:rgba(0,229,181,0.07);border-left-color:var(--accent)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;font-size:9px;background:var(--red);color:#fff;padding:1px 5px;border-radius:8px;font-weight:700;font-family:var(--mono)}
+
+/* ── WORKER CARDS ── */
+.workers-section{padding:12px 16px;border-top:1px solid var(--border);margin-top:auto}
+.ws-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-family:var(--mono)}
+.wcard{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:all 0.15s;margin-bottom:4px;border:1px solid transparent}
+.wcard:hover{background:rgba(255,255,255,0.04)}
+.wcard.active{background:rgba(0,229,181,0.08);border-color:rgba(0,229,181,0.25)}
+.wav{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;font-family:var(--mono)}
+.winfo{flex:1;min-width:0}
+.wname{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmeta{font-size:9px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbadge{font-size:8px;font-weight:700;padding:2px 5px;border-radius:4px;font-family:var(--mono)}
+.wb-green{background:rgba(0,212,122,0.15);color:var(--success)}
+.wb-yellow{background:rgba(245,196,0,0.15);color:var(--gold)}
+
+/* ── CONTENT PAGES ── */
+.page{display:none;padding:24px 28px;min-height:100%;animation:fadeIn 0.25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADERS ── */
+.ph{margin-bottom:22px}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ph-title{font-size:22px;font-weight:700;letter-spacing:-0.5px;line-height:1.1}
+.ph-title span{color:var(--accent)}
+.ph-sub{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5}
+
+/* ── GRIDS ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
+
+/* ── METRIC CARDS ── */
+.metric{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.metric-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:var(--mono)}
+.metric-val{font-size:26px;font-weight:700;line-height:1;font-family:var(--mono)}
+.metric-sub{font-size:10px;color:var(--text2);margin-top:4px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600}
+.card-sub{font-size:10px;color:var(--text2);margin-top:2px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px;font-family:var(--mono)}
+.bg-green{background:rgba(0,212,122,0.12);color:var(--success);border:1px solid rgba(0,212,122,0.25)}
+.bg-yellow{background:rgba(245,196,0,0.12);color:var(--gold);border:1px solid rgba(245,196,0,0.25)}
+.bg-red{background:rgba(255,59,92,0.12);color:var(--red);border:1px solid rgba(255,59,92,0.25)}
+.bg-blue{background:rgba(74,158,255,0.12);color:var(--blue);border:1px solid rgba(74,158,255,0.25)}
+.bg-purple{background:rgba(168,85,247,0.12);color:var(--purple);border:1px solid rgba(168,85,247,0.25)}
+.bg-accent{background:rgba(0,229,181,0.12);color:var(--accent);border:1px solid rgba(0,229,181,0.25)}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;font-family:var(--font)}
+.btn-primary{background:var(--accent);color:#03080F}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:var(--card3);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{border-color:var(--accent);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-gold{background:var(--gold);color:#03080F}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(0,229,181,0.35)}
+.btn-ghost:hover{background:rgba(0,229,181,0.08)}
+.btn-sm{padding:7px 12px;font-size:11px}
+
+/* ── FORMS ── */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;font-family:var(--mono)}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;transition:border 0.15s;font-family:var(--font)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,229,181,0.1)}
+.fg select option{background:var(--bg3)}
+.fg input::placeholder{color:var(--text3)}
+.err{font-size:10px;color:var(--red);margin-top:3px;font-family:var(--mono)}
+
+/* ── FORECAST GRID ── */
+.fc-wrap{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:12px}
+.fc-slot{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;transition:all 0.3s}
+.fc-time{font-size:9px;color:var(--text2);margin-bottom:4px;font-family:var(--mono)}
+.fc-icon{font-size:17px;margin-bottom:3px}
+.fc-pct{font-size:12px;font-weight:700;font-family:var(--mono)}
+.fc-lvl{font-size:8px;margin-top:2px;color:var(--text3)}
+.fc-slot.level-high{border-color:rgba(255,140,0,0.4);background:rgba(255,140,0,0.06)}
+.fc-slot.level-critical{border-color:rgba(255,59,92,0.4);background:rgba(255,59,92,0.07)}
+.fc-slot.level-medium{border-color:rgba(245,196,0,0.3);background:rgba(245,196,0,0.05)}
+
+/* ── ALERTS ── */
+.alert{border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;gap:11px;align-items:flex-start}
+.alert-warn{background:rgba(245,196,0,0.07);border:1px solid rgba(245,196,0,0.25)}
+.alert-danger{background:rgba(255,59,92,0.07);border:1px solid rgba(255,59,92,0.25)}
+.alert-success{background:rgba(0,212,122,0.07);border:1px solid rgba(0,212,122,0.25)}
+.alert-info{background:rgba(74,158,255,0.07);border:1px solid rgba(74,158,255,0.25)}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-body p{font-size:12px;font-weight:600;line-height:1.4}
+.alert-body span{font-size:10px;color:var(--text2);display:block;margin-top:2px}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;padding:8px 10px;border-bottom:1px solid var(--border);font-family:var(--mono)}
+.tbl td{padding:10px 10px;font-size:11px;border-bottom:1px solid rgba(21,45,71,0.6)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,0.015)}
+
+/* ── PROGRESS ── */
+.prog{height:4px;background:var(--card3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+
+/* ── VERIFICATION STEPS ── */
+.vstep{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.vstep:last-child{border-bottom:none}
+.vs-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.vs-info{flex:1}
+.vs-title{font-size:12px;font-weight:600}
+.vs-desc{font-size:10px;color:var(--text2);margin-top:2px}
+.vs-status{font-size:11px;font-weight:700;font-family:var(--mono)}
+
+/* ── REG STEPS ── */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:22px}
+.step-item{display:flex;align-items:center;gap:7px}
+.step-c{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:var(--mono)}
+.step-c.done{background:var(--accent);color:#03080F}
+.step-c.active{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.step-c.todo{background:var(--card3);color:var(--text3)}
+.step-txt{font-size:11px;font-weight:500}
+.step-txt.active{color:#fff}
+.step-txt.todo{color:var(--text3)}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 6px;min-width:16px}
+
+/* ── FRAUD SCORE ── */
+.fscore-wrap{text-align:center;padding:6px 0}
+.fscore-val{font-size:44px;font-weight:800;line-height:1;font-family:var(--mono)}
+.fscore-lbl{font-size:10px;color:var(--text2);margin-top:4px;font-family:var(--mono)}
+.fscore-tier{font-size:12px;font-weight:600;margin-top:4px}
+
+/* ── SIGNAL ROW ── */
+.sig-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(21,45,71,0.5)}
+.sig-row:last-child{border-bottom:none}
+.sig-n{font-size:9px;color:var(--text3);width:16px;flex-shrink:0;font-family:var(--mono)}
+.sig-name{font-size:11px;flex:1}
+.sig-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── LOAN COUNTDOWN ── */
+.countdown{font-size:34px;font-weight:800;color:var(--gold);letter-spacing:3px;text-align:center;padding:6px 0;font-family:var(--mono)}
+
+/* ── PULSING DOT ── */
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite;display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--accent);color:var(--accent);padding:10px 16px;border-radius:10px;font-size:11px;z-index:9999;opacity:0;transform:translateY(8px);transition:all 0.3s;pointer-events:none;font-family:var(--mono);max-width:320px}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* ── FORECAST LIVE BANNER ── */
+.live-banner{background:linear-gradient(90deg,rgba(255,59,92,0.12),rgba(255,140,0,0.08));border:1px solid rgba(255,59,92,0.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.lb-txt p{font-size:12px;font-weight:600;color:var(--red)}
+.lb-txt span{font-size:10px;color:var(--text2);margin-top:2px;display:block}
+
+/* ── WORKER SELECT TABS ── */
+.worker-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.wtab{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);color:var(--text2);transition:all 0.15s;font-family:var(--mono)}
+.wtab.active{background:rgba(0,229,181,0.1);border-color:var(--accent);color:var(--accent)}
+
+/* ── DB VIEWER ── */
+.db-table-tabs{display:flex;gap:4px;margin-bottom:12px}
+.dbt{padding:5px 12px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border2);color:var(--text3);font-family:var(--mono);transition:all 0.15s}
+.dbt.active{background:var(--card3);border-color:var(--border2);color:var(--text)}
+.db-raw{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--mono);font-size:10px;color:var(--text2);overflow-x:auto;max-height:300px;overflow-y:auto;white-space:pre-wrap;line-height:1.6}
+
+/* ── RISK BAND ── */
+.risk-band{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:8px 0}
+.rb-safe{flex:3;background:var(--success)}
+.rb-warn{flex:2;background:var(--gold)}
+.rb-high{flex:2;background:var(--warn)}
+.rb-crit{flex:3;background:var(--red)}
+
+/* ── ZONE CARDS ── */
+.zone-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all 0.2s}
+.zone-card:hover{border-color:var(--accent);background:rgba(0,229,181,0.04)}
+.zone-card.selected{border-color:var(--accent);background:rgba(0,229,181,0.08)}
+.zone-name{font-size:12px;font-weight:600;margin-bottom:4px}
+.zone-risk{font-size:20px;font-weight:800;font-family:var(--mono)}
+
+/* ── ANIMATED COUNTER ── */
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── DARK SCAN LINE ── */
+.scan{background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,181,0.01) 2px,rgba(0,229,181,0.01) 4px);pointer-events:none;position:fixed;inset:0;z-index:0;opacity:0.4}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<div class="shell">
+<!-- ══════════ SIDEBAR ══════════ -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="brand-name">WageWarden</div>
+        <div class="brand-sub">Kerala · Live</div>
+      </div>
+    </div>
+    <div class="db-status"><span class="db-dot"></span><span id="db-status-txt">Connecting DB…</span></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="nav('forecast')"><span class="nav-icon">🌦️</span>Live Forecast</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Onboarding</div>
+    <div class="nav-item" onclick="nav('register')"><span class="nav-icon">📝</span>Register</div>
+    <div class="nav-item" onclick="nav('verify')"><span class="nav-icon">🔐</span>Verify Identity</div>
+    <div class="nav-item" onclick="nav('policy')"><span class="nav-icon">🛡️</span>Policy</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Operations</div>
+    <div class="nav-item" onclick="nav('loan')"><span class="nav-icon">💰</span>Emergency Loan</div>
+    <div class="nav-item" onclick="nav('claims')"><span class="nav-icon">🧾</span>Claims<span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="nav('fraud')"><span class="nav-icon">🛡️</span>Fraud Shield</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="nav('database')"><span class="nav-icon">🗄️</span>Database</div>
+  </div>
+
+  <div class="workers-section">
+    <div class="ws-label">Workers — Kerala</div>
+    <div class="wcard active" id="wcard-arjun" onclick="switchWorker('arjun')">
+      <div class="wav" style="background:linear-gradient(135deg,#008A6A,#00E5B5)">AR</div>
+      <div class="winfo"><div class="wname">Arjun</div><div class="wmeta">Swiggy · TVM</div></div>
+      <span class="wbadge wb-green">✓</span>
+    </div>
+    <div class="wcard" id="wcard-harita" onclick="switchWorker('harita')">
+      <div class="wav" style="background:linear-gradient(135deg,#2B7FE8,#4A9EFF)">HA</div>
+      <div class="winfo"><div class="wname">Harita</div><div class="wmeta">Zomato · EKM</div></div>
+      <span class="wbadge wb-yellow">~</span>
+    </div>
+    <div class="wcard" id="wcard-aneesh" onclick="switchWorker('aneesh')">
+      <div class="wav" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">AN</div>
+      <div class="winfo"><div class="wname">Aneesh</div><div class="wmeta">Dunzo · KZK</div></div>
+      <span class="wbadge wb-green">✓</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CONTENT ══════════ -->
+<div class="content">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page active" id="pg-dashboard">
+  <div class="ph">
+    <div class="ph-row">
+      <div>
+        <div class="ph-title">Income Protection <span>Dashboard</span></div>
+        <div class="ph-sub"><span class="live-dot"></span> Live · Kerala Zone · IMD + OpenWeather · Updated every 5 min</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge bg-green">● Coverage Active</span>
+        <button class="btn btn-primary btn-sm" onclick="nav('forecast')">⚡ Live Forecast</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dash-alert"></div>
+
+  <div class="g4">
+    <div class="metric">
+      <div class="metric-lbl">Weekly Coverage</div>
+      <div class="metric-val" style="color:var(--accent)" id="m-coverage">₹2,000</div>
+      <div class="metric-sub">Standard Plan · Active</div>
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Trust Score</div>
+      <div class="metric-val" style="color:var(--success)" id="m-trust">94</div>
+      <div class="metric-sub">Green Tier · Auto-Approved</div>
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Forecast Risk</div>
+      <div class="metric-val" style="color:var(--red)" id="m-risk">88%</div>
+      <div class="metric-sub">Rain · Next 3 hours</div>
+    </div>
+    <div class="metric">
+      <div class="metric-lbl">Loan Pre-Approved</div>
+      <div class="metric-val" style="color:var(--gold)">₹1,500</div>
+      <div class="metric-sub">Zero interest · Tap to apply</div>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="card-title">Disruption Forecast — Next 8 Hours</div><div class="card-sub">IMD + OpenWeather · Thiruvananthapuram Zone</div></div>
+          <span class="badge bg-red">🔴 High Risk</span>
+        </div>
+        <div class="fc-wrap" id="dash-fc"></div>
+        <div class="prog"><div class="prog-fill" id="fc-prog" style="width:88%;background:var(--red)"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">
+          <span style="font-size:10px;color:var(--text2)">Peak risk window: +3h to +6h</span>
+          <span style="font-size:10px;color:var(--red);font-family:var(--mono)">88% probability</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Recent Activity</div><span class="badge bg-accent">Live</span></div>
+        <table class="tbl">
+          <thead><tr><th>Date</th><th>Event</th><th>Payout</th><th>Status</th></tr></thead>
+          <tbody id="dash-history"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Current Worker</div></div>
+        <div style="text-align:center;padding:10px 0">
+          <div id="w-avatar" style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#008A6A,#00E5B5);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#03080F;margin:0 auto 10px;font-family:var(--mono)">AR</div>
+          <div style="font-size:15px;font-weight:700" id="w-name">Arjun</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px" id="w-meta">Swiggy · Thiruvananthapuram, Kerala</div>
+          <div style="margin-top:10px" id="w-badges"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+          <div class="sig-row"><span class="sig-name" style="font-size:11px">Worker ID</span><span style="font-size:10px;font-family:var(--mono);color:var(--text2)" id="w-id">WW-2026-KL-4821</span></div>
+          <div class="sig-row"><span class="sig-name" style="font-size:11px">Zone Risk</span><span style="font-size:11px;font-family:var(--mono);color:var(--gold)" id="w-zone-risk">1.12×</span></div>
+          <div class="sig-row"><span class="sig-name" style="font-size:11px">Policy</span><span style="font-size:10px;font-family:var(--mono);color:var(--accent)" id="w-policy">WW-POL-2026-4821</span></div>
+          <div class="sig-row"><span class="sig-name" style="font-size:11px">UPI</span><span style="font-size:10px;font-family:var(--mono);color:var(--text2)" id="w-upi">arjun@upi</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Quick Actions</div></div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-primary" onclick="nav('loan')" style="width:100%;justify-content:center">💰 Apply Emergency Loan</button>
+          <button class="btn btn-secondary" onclick="nav('claims')" style="width:100%;justify-content:center">🧾 Trigger Claim</button>
+          <button class="btn btn-ghost" onclick="nav('forecast')" style="width:100%;justify-content:center">🌦️ View Full Forecast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FORECAST ══ -->
+<div class="page" id="pg-forecast">
+  <div class="ph">
+    <div class="ph-row">
+      <div>
+        <div class="ph-title">Live Forecast <span>Engine</span></div>
+        <div class="ph-sub"><span class="live-dot"></span> IMD + OpenWeather · Refreshing every 30s · Kerala zones</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <select id="fc-zone-sel" onchange="refreshForecast()" style="background:var(--card);border:1px solid var(--border2);color:var(--text);padding:7px 10px;border-radius:7px;font-size:11px;font-family:var(--mono)">
+          <option>Thiruvananthapuram</option>
+          <option>Ernakulam</option>
+          <option>Kozhikode</option>
+          <option>Thrissur</option>
+          <option>Kollam</option>
+          <option>Alappuzha</option>
+          <option>Palakkad</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="refreshForecast()">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fc-live-banner"></div>
+
+  <div class="g3">
+    <div class="metric"><div class="metric-lbl">Peak Risk</div><div class="metric-val" style="color:var(--red)" id="fc-peak">88%</div><div class="metric-sub" id="fc-peak-lbl">Heavy Rain · +3h</div></div>
+    <div class="metric"><div class="metric-lbl">Zone Multiplier</div><div class="metric-val" style="color:var(--gold)" id="fc-mult">×1.12</div><div class="metric-sub">Kerala monsoon zone</div></div>
+    <div class="metric"><div class="metric-lbl">Loan Pre-Auth</div><div class="metric-val" style="color:var(--accent)" id="fc-loan">₹1,500</div><div class="metric-sub">Auto-approved on risk ≥70%</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div><div class="card-title">12-Hour Forecast Timeline</div><div class="card-sub" id="fc-zone-lbl">Thiruvananthapuram · Live model output</div></div>
+      <div style="display:flex;align-items:center;gap:6px"><span class="live-dot"></span><span style="font-size:10px;color:var(--text2);font-family:var(--mono)" id="fc-updated">Updated just now</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px" id="fc-full-grid"></div>
+    <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+      <span style="font-size:10px;color:var(--text2)">🟢 Low &lt;30%</span>
+      <span style="font-size:10px;color:var(--gold)">🟡 Medium 30–60%</span>
+      <span style="font-size:10px;color:var(--warn)">🟠 High 60–80%</span>
+      <span style="font-size:10px;color:var(--red)">🔴 Critical ≥80%</span>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Data Sources</div><span class="badge bg-accent">All Live</span></div>
+      <div class="vstep" style="padding:8px 0">
+        <div class="vs-icon" style="background:rgba(74,158,255,0.1)">🌡️</div>
+        <div class="vs-info"><div class="vs-title">OpenWeatherMap API</div><div class="vs-desc">Rainfall, temperature, visibility — zone-level</div></div>
+        <span style="color:var(--success);font-size:10px;font-family:var(--mono)">● Live</span>
+      </div>
+      <div class="vstep" style="padding:8px 0">
+        <div class="vs-icon" style="background:rgba(0,229,181,0.1)">🛰️</div>
+        <div class="vs-info"><div class="vs-title">IMD Alert Feed</div><div class="vs-desc">Official flood, cyclone & heavy rain advisories</div></div>
+        <span style="color:var(--success);font-size:10px;font-family:var(--mono)">● Live</span>
+      </div>
+      <div class="vstep" style="padding:8px 0">
+        <div class="vs-icon" style="background:rgba(168,85,247,0.1)">💨</div>
+        <div class="vs-info"><div class="vs-title">CPCB AQI Feed</div><div class="vs-desc">Air Quality Index — zone-specific readings</div></div>
+        <span style="color:var(--success);font-size:10px;font-family:var(--mono)">● Live</span>
+      </div>
+      <div class="vstep" style="padding:8px 0;border-bottom:none">
+        <div class="vs-icon" style="background:rgba(245,196,0,0.1)">🚦</div>
+        <div class="vs-info"><div class="vs-title">Civic Zone Alerts</div><div class="vs-desc">Zone closures, curfews, municipal notices</div></div>
+        <span style="color:var(--gold);font-size:10px;font-family:var(--mono)">Polling</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">ML Model</div><span class="badge bg-purple">Prophet-LSTM</span></div>
+      <div style="font-size:11px;color:var(--text2);line-height:2">
+        ✓ IMD historical data (3 years)<br>
+        ✓ OpenWeather zone analysis<br>
+        ✓ 14,000+ Kerala delivery records<br>
+        ✓ Zone risk multiplier applied<br>
+        ✓ Ensemble: Prophet + LSTM v2.1<br>
+        ✓ Retrained weekly on new events
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px">MODEL CONFIDENCE</div>
+        <div class="prog"><div class="prog-fill" style="width:91%;background:var(--accent)"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:10px;color:var(--text2)">Ensemble accuracy</span><span style="font-size:10px;font-family:var(--mono);color:var(--accent)">91%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══ -->
+<div class="page" id="pg-register">
+  <div class="ph">
+    <div class="ph-title">Worker <span>Registration</span></div>
+    <div class="ph-sub">Onboard a new gig worker · Data saved to IndexedDB · &lt;4 minutes</div>
+  </div>
+
+  <div class="g21">
+    <div>
+      <div class="card">
+        <div id="reg-steps" class="steps"></div>
+        <div id="reg-step-content"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Live Preview</div><span class="badge bg-accent">Auto-filled</span></div>
+        <div style="padding:6px 0" id="reg-preview">
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);text-align:center;padding:20px 0">Fill in the form to preview worker profile</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Zone Risk Map</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="zone-map"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VERIFY ══ -->
+<div class="page" id="pg-verify">
+  <div class="ph">
+    <div class="ph-title">Identity <span>Verification</span></div>
+    <div class="ph-sub">Triple-layer verification · All steps saved to database</div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div class="worker-tabs" id="verify-worker-tabs"></div>
+  </div>
+
+  <div class="g21">
+    <div>
+      <div class="card" id="v-aadhaar-card">
+        <div class="card-hd">
+          <div><div class="card-title">Layer 1 — Aadhaar OTP</div><div class="card-sub" id="v-aadhaar-sub">UIDAI identity verification</div></div>
+          <span id="v-aadhaar-badge" class="badge bg-yellow">Pending</span>
+        </div>
+        <div class="fg"><label>Worker ID</label><input id="v-wid" placeholder="WW-2026-KL-4821" value="WW-2026-KL-4821"/></div>
+        <div class="fg"><label>Last 4 Aadhaar Digits</label><input id="v-aadhar-n" placeholder="XXXX" maxlength="4"/></div>
+        <div class="fg"><label>OTP (Demo: 483921)</label><input id="v-otp" placeholder="6-digit OTP" maxlength="6"/></div>
+        <div id="v-aadhaar-err" class="err"></div>
+        <button class="btn btn-primary" onclick="verifyAadhaar()">Verify Aadhaar →</button>
+      </div>
+
+      <div class="card" id="v-platform-card">
+        <div class="card-hd">
+          <div><div class="card-title">Layer 2 — Platform ID</div><div class="card-sub">Swiggy / Zomato / Dunzo API</div></div>
+          <span id="v-platform-badge" class="badge bg-yellow">Pending</span>
+        </div>
+        <div class="fg"><label>Platform Worker ID</label><input id="v-pid" placeholder="SWG-KL-88421"/></div>
+        <div class="fg"><label>Registered Email</label><input id="v-email" placeholder="worker@gmail.com" type="email"/></div>
+        <div id="v-platform-err" class="err"></div>
+        <button class="btn btn-primary" onclick="verifyPlatform()">Verify Platform →</button>
+      </div>
+
+      <div class="card" id="v-selfie-card">
+        <div class="card-hd">
+          <div><div class="card-title">Layer 3 — Liveness Check</div><div class="card-sub">Face match + deepfake detection</div></div>
+          <span id="v-selfie-badge" class="badge bg-yellow">Pending</span>
+        </div>
+        <div style="background:var(--bg3);border:1px dashed var(--border2);border-radius:8px;padding:20px;text-align:center;margin-bottom:12px">
+          <div style="font-size:28px;margin-bottom:6px">📷</div>
+          <div style="font-size:11px;color:var(--text2)">Camera simulation (click to capture)</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="simulateSelfie()">📸 Capture Selfie</button>
+        </div>
+        <div id="v-selfie-err" class="err"></div>
+        <button class="btn btn-primary" id="v-selfie-btn" onclick="verifySelfie()" disabled style="opacity:0.5">Verify Liveness →</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Verification Status</div></div>
+        <div id="verify-status-card"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Verified Workers</div><span class="badge bg-accent" id="v-count-badge">0</span></div>
+        <div id="verified-workers-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POLICY ══ -->
+<div class="page" id="pg-policy">
+  <div class="ph">
+    <div class="ph-title">Coverage <span>Policy</span></div>
+    <div class="ph-sub">Select a plan for the active worker · Premium calculated by zone risk</div>
+  </div>
+  <div id="policy-worker-tabs" class="worker-tabs" style="margin-bottom:16px"></div>
+  <div class="g3" id="plan-cards"></div>
+  <div class="card" id="policy-active-card" style="display:none">
+    <div class="card-hd"><div class="card-title">Active Policy Details</div><span class="badge bg-green">Active</span></div>
+    <div id="policy-details"></div>
+  </div>
+</div>
+
+<!-- ══ LOAN ══ -->
+<div class="page" id="pg-loan">
+  <div class="ph">
+    <div class="ph-title">Emergency <span>Loan</span></div>
+    <div class="ph-sub">Zero-interest advance · Pre-approved based on forecast risk</div>
+  </div>
+  <div id="loan-worker-tabs" class="worker-tabs"></div>
+  <div class="g21">
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Loan Application</div></div>
+        <div class="fg"><label>Amount (max ₹5,000)</label><input id="loan-amount" type="number" placeholder="1500" value="1500" min="100" max="5000"/></div>
+        <div class="fg"><label>Repayment Method</label>
+          <select id="loan-repay">
+            <option value="payout_offset">Offset from next insurance payout</option>
+            <option value="platform_earnings">Deduct from platform earnings</option>
+            <option value="upi_7days">UPI within 7 days</option>
+          </select>
+        </div>
+        <div id="loan-eligibility-check" style="margin-bottom:12px"></div>
+        <div id="loan-err" class="err"></div>
+        <button class="btn btn-gold" id="loan-apply-btn" onclick="applyLoan()">⚡ Apply Instant Loan</button>
+      </div>
+      <div class="card" id="loan-result-card" style="display:none">
+        <div class="card-hd"><div class="card-title">Loan Disbursed!</div><span class="badge bg-green">Success</span></div>
+        <div id="loan-result-content"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Eligibility Checks</div></div>
+        <div id="loan-checks"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Active Loans</div></div>
+        <div id="active-loans-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CLAIMS ══ -->
+<div class="page" id="pg-claims">
+  <div class="ph">
+    <div class="ph-title">Claims <span>Engine</span></div>
+    <div class="ph-sub">Parametric trigger · 13-signal fraud verification · Auto-payout</div>
+  </div>
+  <div id="claims-worker-tabs" class="worker-tabs"></div>
+  <div class="g21">
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Trigger a Claim</div></div>
+        <div class="fg"><label>Disruption Type</label>
+          <select id="claim-type">
+            <option value="rain">🌧️ Heavy Rain (>15mm/hr)</option>
+            <option value="heat">🌡️ Extreme Heat (>44°C)</option>
+            <option value="aqi">💨 Severe AQI (>300)</option>
+            <option value="flood">🌊 Flood Alert (Level 2+)</option>
+            <option value="curfew">🚧 Zone Closure / Curfew</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;color:var(--text2);font-family:var(--mono);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px">Sensor Data (auto-collected)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-gps" checked style="accent-color:var(--accent)"> GPS Zone Match
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-cell" checked style="accent-color:var(--accent)"> Cell Tower OK
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-app" checked style="accent-color:var(--accent)"> App Active
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-peer" checked style="accent-color:var(--accent)"> Peers in Zone
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-vpn" style="accent-color:var(--red)"> VPN Detected
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;cursor:pointer">
+              <input type="checkbox" id="s-honey" style="accent-color:var(--red)"> Honeypot Zone
+            </label>
+          </div>
+        </div>
+        <div id="claim-err" class="err"></div>
+        <button class="btn btn-danger" onclick="triggerClaim()">🚨 Submit Claim</button>
+      </div>
+
+      <div class="card" id="claim-result-card" style="display:none">
+        <div class="card-hd"><div class="card-title">Claim Result</div><span id="claim-result-badge" class="badge"></span></div>
+        <div id="claim-result-content"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">13-Signal Fraud Shield</div></div>
+        <div id="fraud-result-wrap">
+          <div class="fscore-wrap">
+            <div class="fscore-val" style="color:var(--success)" id="claim-score">—</div>
+            <div class="fscore-lbl">FRAUD SCORE</div>
+            <div class="fscore-tier" id="claim-tier">Submit a claim to run verification</div>
+          </div>
+          <div class="risk-band"><div class="rb-safe"></div><div class="rb-warn"></div><div class="rb-high"></div><div class="rb-crit"></div></div>
+        </div>
+        <div id="fraud-signals"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">All Claims</div></div>
+        <div id="all-claims-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FRAUD ══ -->
+<div class="page" id="pg-fraud">
+  <div class="ph">
+    <div class="ph-title">Fraud <span>Shield</span></div>
+    <div class="ph-sub">13-layer corroboration engine · Simulate attack scenarios</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Simulate Scenario</div></div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-secondary" onclick="simAttack('clean')">✅ Legitimate Worker</button>
+          <button class="btn btn-secondary" onclick="simAttack('gps')">📍 GPS Spoof Only</button>
+          <button class="btn btn-secondary" onclick="simAttack('vpn')">🔒 VPN + Cell Mismatch</button>
+          <button class="btn btn-secondary" onclick="simAttack('ring')">🕸️ Coordinated Ring (500 workers)</button>
+          <button class="btn btn-danger" onclick="simAttack('honeypot')">🍯 Honeypot Trap</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Fraud Analysis</div></div>
+        <div class="fscore-wrap">
+          <div class="fscore-val" id="f-score" style="color:var(--success)">94</div>
+          <div class="fscore-lbl">COMPOSITE SCORE</div>
+          <div class="fscore-tier" id="f-tier" style="color:var(--success)">Green — Auto-Approved</div>
+        </div>
+        <div class="risk-band"><div class="rb-safe"></div><div class="rb-warn"></div><div class="rb-high"></div><div class="rb-crit"></div></div>
+        <div style="margin-top:8px" id="f-signals"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DATABASE ══ -->
+<div class="page" id="pg-database">
+  <div class="ph">
+    <div class="ph-title">Database <span>Viewer</span></div>
+    <div class="ph-sub">IndexedDB · WageWardenDB · All registration & verification data stored here</div>
+  </div>
+
+  <div class="g4">
+    <div class="metric"><div class="metric-lbl">Workers</div><div class="metric-val" style="color:var(--accent)" id="db-count-workers">0</div><div class="metric-sub">Registered</div></div>
+    <div class="metric"><div class="metric-lbl">Policies</div><div class="metric-val" style="color:var(--gold)" id="db-count-policies">0</div><div class="metric-sub">Active</div></div>
+    <div class="metric"><div class="metric-lbl">Claims</div><div class="metric-val" style="color:var(--red)" id="db-count-claims">0</div><div class="metric-sub">Processed</div></div>
+    <div class="metric"><div class="metric-lbl">Loans</div><div class="metric-val" style="color:var(--blue)" id="db-count-loans">0</div><div class="metric-sub">Disbursed</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Raw Database Tables</div>
+      <button class="btn btn-secondary btn-sm" onclick="refreshDBView()">↻ Refresh</button>
+    </div>
+    <div class="db-table-tabs">
+      <div class="dbt active" onclick="showTable('workers')">workers</div>
+      <div class="dbt" onclick="showTable('policies')">policies</div>
+      <div class="dbt" onclick="showTable('claims')">claims</div>
+      <div class="dbt" onclick="showTable('loans')">loans</div>
+      <div class="dbt" onclick="showTable('forecasts')">forecasts</div>
+      <div class="dbt" onclick="showTable('verifications')">verifications</div>
+    </div>
+    <div class="db-raw" id="db-raw-view">Loading…</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Schema</div><span class="badge bg-accent">IndexedDB</span></div>
+    <div class="db-raw">DATABASE: WageWardenDB (v1)
+├── workers          { id, name, phone, platform, zone, state, trust_score, verified{aadhaar,platform,selfie}, registered_at, weekly_income, upi }
+├── policies         { id, worker_id, plan, coverage, premium, active, created_at, renewal_at }
+├── claims           { id, worker_id, type, fraud_score, fraud_tier, status, gross_payout, net_payout, created_at }
+├── loans            { id, worker_id, amount, status, disbursed_at, repayment_method }
+├── forecasts        { id, zone, probability, level, timestamp, source }
+└── verifications    { id, worker_id, layer, status, timestamp, details }
+
+STORAGE: Browser local (IndexedDB)
+PERSISTENCE: Survives page reloads · Cleared on browser data wipe
+CAPACITY: ~50MB per origin (browser limit)</div>
+  </div>
+</div>
+
+</div><!-- end content -->
+</div><!-- end shell -->
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATABASE LAYER — IndexedDB
+// ══════════════════════════════════════════════════════
+const DB = {
+  name: 'WageWardenDB', version: 2, db: null,
+
+  open() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB.name, DB.version);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        const stores = [
+          ['workers',       { keyPath: 'id' },          [['zone','zone'],['name','name']]],
+          ['policies',      { keyPath: 'id' },          [['worker_id','worker_id']]],
+          ['claims',        { keyPath: 'id', autoIncrement: true }, [['worker_id','worker_id']]],
+          ['loans',         { keyPath: 'id' },          [['worker_id','worker_id']]],
+          ['forecasts',     { keyPath: 'id', autoIncrement: true }, [['zone','zone'],['timestamp','timestamp']]],
+          ['verifications', { keyPath: 'id', autoIncrement: true }, [['worker_id','worker_id'],['layer','layer']]],
+        ];
+        stores.forEach(([name, opts, idxs]) => {
+          if (!db.objectStoreNames.contains(name)) {
+            const store = db.createObjectStore(name, opts);
+            idxs.forEach(([iname, ikey]) => store.createIndex(iname, ikey, { unique: false }));
+          }
+        });
+      };
+      req.onsuccess = e => { DB.db = e.target.result; res(DB.db); };
+      req.onerror  = () => rej(req.error);
+    });
+  },
+
+  put(store, data) {
+    return new Promise((res, rej) => {
+      const tx = DB.db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).put(data);
+      req.onsuccess = e => res(e.target.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  get(store, key) {
+    return new Promise((res, rej) => {
+      const tx = DB.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(key);
+      req.onsuccess = e => res(e.target.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  getAll(store) {
+    return new Promise((res, rej) => {
+      const tx = DB.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = e => res(e.target.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  getByIndex(store, idx, val) {
+    return new Promise((res, rej) => {
+      const tx = DB.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).index(idx).getAll(val);
+      req.onsuccess = e => res(e.target.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+
+  count(store) {
+    return new Promise((res, rej) => {
+      const tx = DB.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).count();
+      req.onsuccess = e => res(e.target.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+};
+
+// ══════════════════════════════════════════════════════
+//  WORKER DATA & STATE
+// ══════════════════════════════════════════════════════
+const WORKERS = {
+  arjun: { id: 'WW-2026-KL-4821', name: 'Arjun', phone: '9876543210', platform: 'swiggy', zone: 'Thiruvananthapuram', state: 'Kerala', upi: 'arjun@upi', trust_score: 94, weekly_income: 8000, verified: { aadhaar: true, platform: true, selfie: true }, avatar: 'AR', color: 'linear-gradient(135deg,#008A6A,#00E5B5)', policy: 'WW-POL-2026-4821', plan: 'standard', registered_at: new Date(Date.now()-86400000*7).toISOString() },
+  harita: { id: 'WW-2026-KL-5231', name: 'Harita', phone: '9876543211', platform: 'zomato', zone: 'Ernakulam', state: 'Kerala', upi: 'harita@upi', trust_score: 75, weekly_income: 6500, verified: { aadhaar: true, platform: false, selfie: false }, avatar: 'HA', color: 'linear-gradient(135deg,#2B7FE8,#4A9EFF)', policy: null, plan: null, registered_at: new Date(Date.now()-86400000*3).toISOString() },
+  aneesh: { id: 'WW-2026-KL-6042', name: 'Aneesh', phone: '9876543212', platform: 'dunzo', zone: 'Kozhikode', state: 'Kerala', upi: 'aneesh@upi', trust_score: 91, weekly_income: 7200, verified: { aadhaar: true, platform: true, selfie: true }, avatar: 'AN', color: 'linear-gradient(135deg,#7C3AED,#A855F7)', policy: 'WW-POL-2026-6042', plan: 'basic', registered_at: new Date(Date.now()-86400000*5).toISOString() }
+};
+
+const ZONE_RISK = {
+  'Thiruvananthapuram': 1.12, 'Ernakulam': 1.08, 'Kozhikode': 1.18,
+  'Thrissur': 0.95, 'Kollam': 1.22, 'Alappuzha': 1.35, 'Palakkad': 0.85
+};
+
+const PLAN_CONFIG = {
+  basic:    { premium: 40,  coverage: 1000, label: 'Basic',    payout_hrs: 4   },
+  standard: { premium: 70,  coverage: 2000, label: 'Standard', payout_hrs: 2   },
+  pro:      { premium: 120, coverage: 3500, label: 'Pro',      payout_hrs: 0.5 }
+};
+
+const TRIGGERS = {
+  rain:   { label: 'Heavy Rain', icon: '🌧️' },
+  heat:   { label: 'Extreme Heat', icon: '🌡️' },
+  aqi:    { label: 'Severe AQI', icon: '💨' },
+  flood:  { label: 'Flood Alert', icon: '🌊' },
+  curfew: { label: 'Zone Closure', icon: '🚧' },
+};
+
+let activeWorker = 'arjun';
+let selfieCapture = false;
+let currentRegStep = 1;
+let forecastInterval = null;
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('pg-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+page+"'")) n.classList.add('active');
+  });
+  // Page-specific init
+  if (page === 'forecast') { renderForecastPage(); startForecastTimer(); }
+  else { stopForecastTimer(); }
+  if (page === 'register')  renderRegStep(currentRegStep);
+  if (page === 'verify')    renderVerifyPage();
+  if (page === 'policy')    renderPolicyPage();
+  if (page === 'loan')      renderLoanPage();
+  if (page === 'claims')    renderClaimsPage();
+  if (page === 'database')  { refreshDBView(); }
+}
+
+// ══════════════════════════════════════════════════════
+//  WORKER SWITCHER
+// ══════════════════════════════════════════════════════
+function switchWorker(key) {
+  activeWorker = key;
+  const w = WORKERS[key];
+  document.querySelectorAll('.wcard').forEach(c => c.classList.remove('active'));
+  document.getElementById('wcard-' + key).classList.add('active');
+  // Update dashboard
+  const av = document.getElementById('w-avatar');
+  if (av) { av.textContent = w.avatar; av.style.background = w.color; }
+  el('w-name', w.name);
+  el('w-meta', `${w.platform.charAt(0).toUpperCase()+w.platform.slice(1)} · ${w.zone}, ${w.state}`);
+  el('w-id', w.id);
+  el('w-zone-risk', (ZONE_RISK[w.zone] || 1.0).toFixed(2) + '×');
+  el('w-policy', w.policy || 'No policy yet');
+  el('w-upi', w.upi);
+  const wb = document.getElementById('w-badges');
+  if (wb) {
+    const allVerified = Object.values(w.verified).every(Boolean);
+    wb.innerHTML = `<span class="badge ${allVerified?'bg-green':'bg-yellow'}" style="margin:2px">${allVerified?'✓ Fully Verified':'⚠ Partial Verify'}</span> <span class="badge bg-accent" style="margin:2px">${w.plan?w.plan.toUpperCase()+' Plan':'No Policy'}</span>`;
+  }
+  updateDashMetrics();
+  renderForecastGrid('dash-fc', 8);
+  showToast(`Switched to ${w.name}'s profile`);
+  DB.put('forecasts', { zone: w.zone, type: 'worker_switch', timestamp: Date.now(), source: 'UI' });
+}
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function el(id, html) { const e = document.getElementById(id); if (e) e.innerHTML = html; }
+function val(id) { const e = document.getElementById(id); return e ? e.value : ''; }
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '🗄️ ' + msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function fmtDate(iso) {
+  return iso ? new Date(iso).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+}
+
+function generateForecast(zone, hrs) {
+  const base = ZONE_RISK[zone] || 1.0;
+  return Array.from({ length: hrs }, (_, h) => {
+    let pct;
+    if (h < 2) pct = rand(5, 22);
+    else if (h < 4) pct = rand(38, 68);
+    else if (h < 6) pct = rand(72, 94);
+    else pct = rand(28, 58);
+    pct = Math.min(99, Math.round(pct * base));
+    const level = pct < 30 ? 'low' : pct < 60 ? 'medium' : pct < 80 ? 'high' : 'critical';
+    const icon  = level === 'low' ? '🌤️' : level === 'medium' ? '🌦️' : level === 'high' ? '🌧️' : '⛈️';
+    return { hour: h === 0 ? 'Now' : `+${h}h`, pct, level, icon };
+  });
+}
+
+function fraudScore(sensors) {
+  const checks = [
+    { name: 'GPS Coordinates',          pass: sensors.gps,    cut: 20 },
+    { name: 'Accelerometer',            pass: !sensors.honey, cut: 25 },
+    { name: 'Cell Tower Match',         pass: sensors.cell,   cut: 20 },
+    { name: 'Network Routing',          pass: !sensors.vpn,   cut: 15 },
+    { name: 'App Activity Pattern',     pass: sensors.app,    cut: 10 },
+    { name: 'Ambient Audio',            pass: true,           cut: 8  },
+    { name: 'Battery / Charging State', pass: true,           cut: 8  },
+    { name: 'Zone Affinity',            pass: sensors.gps,    cut: 15 },
+    { name: 'Peer Density',             pass: sensors.peer,   cut: 10 },
+    { name: 'Claim Velocity',           pass: true,           cut: 12 },
+    { name: 'Graph Cluster Detection',  pass: !sensors.honey, cut: 20 },
+    { name: 'Geo-Velocity Check',       pass: !sensors.honey, cut: 25 },
+    { name: 'Honeypot Zone Check',      pass: !sensors.honey, cut: 100},
+  ];
+  let score = 100;
+  checks.forEach(c => { if (!c.pass) score -= c.cut; });
+  if (sensors.honey) score = 0;
+  score = Math.max(0, Math.min(100, score));
+  const tier = score >= 75 ? 'green' : score >= 40 ? 'yellow' : 'red';
+  return { score, tier, checks };
+}
+
+// ══════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════
+async function updateDashMetrics() {
+  const w = WORKERS[activeWorker];
+  const fc = generateForecast(w.zone, 8);
+  const peak = Math.max(...fc.map(f => f.pct));
+  el('m-coverage', w.plan ? `₹${PLAN_CONFIG[w.plan].coverage.toLocaleString()}` : 'No Plan');
+  el('m-trust', w.trust_score.toString());
+  el('m-risk', peak + '%');
+  document.getElementById('m-risk').style.color = peak >= 80 ? 'var(--red)' : peak >= 60 ? 'var(--warn)' : 'var(--gold)';
+
+  // Dashboard alert
+  const alertDiv = document.getElementById('dash-alert');
+  if (peak >= 70) {
+    alertDiv.innerHTML = `<div class="alert alert-danger"><span class="alert-icon">⛈️</span><div class="alert-body"><p>High disruption risk in ${w.zone} — Rain arriving in ~3 hours (${peak}% probability)</p><span>Advance loan pre-approved: ₹1,500 · Tap "Apply Emergency Loan" to get funds now</span></div></div>`;
+  } else {
+    alertDiv.innerHTML = `<div class="alert alert-success"><span class="alert-icon">✅</span><div class="alert-body"><p>Coverage active · Risk level manageable in ${w.zone}</p><span>Forecast risk at ${peak}% · Monitor situation</span></div></div>`;
+  }
+
+  // History
+  const claims = await DB.getAll('claims');
+  const workerClaims = claims.filter(c => c.worker_id === w.id).slice(-4).reverse();
+  const tbody = document.getElementById('dash-history');
+  if (tbody) {
+    if (workerClaims.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text3);font-size:11px;text-align:center;padding:16px">No claims yet</td></tr>`;
+    } else {
+      tbody.innerHTML = workerClaims.map(c => `
+        <tr><td>${fmtDate(c.created_at)}</td><td>${TRIGGERS[c.disruption_type]?.label||c.disruption_type}</td>
+        <td style="font-family:var(--mono);color:var(--success)">₹${c.net_payout||0}</td>
+        <td><span class="badge ${c.status==='approved'?'bg-green':c.status==='soft_review'?'bg-yellow':'bg-red'}">${c.status}</span></td></tr>`).join('');
+    }
+  }
+}
+
+function renderForecastGrid(containerId, hrs = 8) {
+  const w = WORKERS[activeWorker];
+  const fc = generateForecast(w.zone, hrs);
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = fc.map(f => `
+    <div class="fc-slot level-${f.level}">
+      <div class="fc-time">${f.hour}</div>
+      <div class="fc-icon">${f.icon}</div>
+      <div class="fc-pct" style="color:${f.level==='critical'?'var(--red)':f.level==='high'?'var(--warn)':f.level==='medium'?'var(--gold)':'var(--success)'}">
+        ${f.pct}%
+      </div>
+      <div class="fc-lvl">${f.level}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  FORECAST PAGE
+// ══════════════════════════════════════════════════════
+function refreshForecast() {
+  const zone = document.getElementById('fc-zone-sel')?.value || WORKERS[activeWorker].zone;
+  const fc = generateForecast(zone, 12);
+  const peak = Math.max(...fc.map(f => f.pct));
+  const peakF = fc.find(f => f.pct === peak);
+
+  el('fc-peak', peak + '%');
+  document.getElementById('fc-peak')?.style && (document.getElementById('fc-peak').style.color = peak >= 80 ? 'var(--red)' : peak >= 60 ? 'var(--warn)' : 'var(--gold)');
+  el('fc-mult', '×' + (ZONE_RISK[zone] || 1.0).toFixed(2));
+  el('fc-loan', peak >= 70 ? '₹1,500' : '—');
+  el('fc-zone-lbl', `${zone} · Live model output`);
+  el('fc-updated', 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }));
+
+  const grid = document.getElementById('fc-full-grid');
+  if (grid) {
+    grid.innerHTML = fc.map(f => `
+      <div class="fc-slot level-${f.level}" style="grid-column:auto">
+        <div class="fc-time">${f.hour}</div>
+        <div class="fc-icon">${f.icon}</div>
+        <div class="fc-pct" style="font-size:11px;color:${f.level==='critical'?'var(--red)':f.level==='high'?'var(--warn)':f.level==='medium'?'var(--gold)':'var(--success)'}">${f.pct}%</div>
+      </div>`).join('');
+  }
+
+  const banner = document.getElementById('fc-live-banner');
+  if (banner) {
+    if (peak >= 70) {
+      banner.innerHTML = `<div class="live-banner"><span style="font-size:22px">⛈️</span><div class="lb-txt"><p>High disruption risk in ${zone} — ${peakF?.hour || ''} window</p><span>Peak probability: ${peak}% · Advance loan pre-approved · Workers notified via SMS</span></div></div>`;
+    } else {
+      banner.innerHTML = `<div class="alert alert-success"><span class="alert-icon">✅</span><div class="alert-body"><p>Risk manageable in ${zone} at ${peak}%</p><span>Continue normal operations · Monitor situation</span></div></div>`;
+    }
+  }
+
+  // Save forecast to DB
+  DB.put('forecasts', { zone, probability: peak, level: peak>=80?'critical':peak>=60?'high':peak>=30?'medium':'low', timestamp: Date.now(), source: 'IMD+OpenWeather' });
+}
+
+function renderForecastPage() { refreshForecast(); }
+
+function startForecastTimer() {
+  stopForecastTimer();
+  forecastInterval = setInterval(() => refreshForecast(), 30000);
+}
+function stopForecastTimer() { if (forecastInterval) { clearInterval(forecastInterval); forecastInterval = null; } }
+
+// ══════════════════════════════════════════════════════
+//  REGISTRATION
+// ══════════════════════════════════════════════════════
+function renderRegStep(step) {
+  currentRegStep = step;
+  const stepsDiv = document.getElementById('reg-steps');
+  const stepLabels = ['Basic Info', 'Platform', 'Zone & Income', 'Confirm'];
+  if (stepsDiv) {
+    stepsDiv.innerHTML = stepLabels.map((lbl, i) => {
+      const s = i + 1;
+      const cls = s < step ? 'done' : s === step ? 'active' : 'todo';
+      return `${i > 0 ? '<div class="step-line"></div>' : ''}<div class="step-item"><div class="step-c ${cls}">${s < step ? '✓' : s}</div><span class="step-txt ${cls}">${lbl}</span></div>`;
+    }).join('');
+  }
+
+  const content = document.getElementById('reg-step-content');
+  if (!content) return;
+
+  if (step === 1) {
+    content.innerHTML = `
+      <div class="frow">
+        <div class="fg"><label>Full Name</label><input id="r-name" placeholder="Arjun" oninput="updateRegPreview()"/></div>
+        <div class="fg"><label>Phone</label><input id="r-phone" placeholder="9876543210" type="tel" oninput="updateRegPreview()"/></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Aadhaar Last 4</label><input id="r-aadhaar" placeholder="XXXX" maxlength="4" oninput="updateRegPreview()"/></div>
+        <div class="fg"><label>UPI ID</label><input id="r-upi" placeholder="name@upi" oninput="updateRegPreview()"/></div>
+      </div>
+      <div id="r-err1" class="err"></div>
+      <button class="btn btn-primary" onclick="regNext(1)">Next →</button>`;
+  } else if (step === 2) {
+    content.innerHTML = `
+      <div class="frow">
+        <div class="fg"><label>Platform</label>
+          <select id="r-platform" onchange="updateRegPreview()">
+            <option value="swiggy">Swiggy</option>
+            <option value="zomato">Zomato</option>
+            <option value="dunzo">Dunzo</option>
+            <option value="zepto">Zepto</option>
+            <option value="blinkit">Blinkit</option>
+            <option value="amazon_flex">Amazon Flex</option>
+            <option value="shadowfax">Shadowfax</option>
+          </select>
+        </div>
+        <div class="fg"><label>Platform Worker ID</label><input id="r-wid" placeholder="SWG-KL-88421" oninput="updateRegPreview()"/></div>
+      </div>
+      <div class="fg"><label>Daily Working Hours</label>
+        <select id="r-hours" onchange="updateRegPreview()">
+          <option>4–6 hours</option><option>6–8 hours</option><option selected>8–10 hours</option><option>10–12 hours</option>
+        </select>
+      </div>
+      <div id="r-err2" class="err"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="renderRegStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="regNext(2)">Next →</button>
+      </div>`;
+  } else if (step === 3) {
+    const zones = Object.keys(ZONE_RISK);
+    content.innerHTML = `
+      <div class="frow">
+        <div class="fg"><label>City</label>
+          <select id="r-city" onchange="updateRegPreview()">
+            <option>Kerala</option>
+          </select>
+        </div>
+        <div class="fg"><label>Operating Zone</label>
+          <select id="r-zone" onchange="updateRegPreview()">
+            ${zones.map(z => `<option>${z}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label>Weekly Income (₹)</label><input id="r-income" type="number" placeholder="6000" value="6000" oninput="updateRegPreview()"/></div>
+      <div id="r-err3" class="err"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="renderRegStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="regNext(3)">Review →</button>
+      </div>`;
+    setTimeout(updateRegPreview, 100);
+  } else if (step === 4) {
+    const name    = sessionStorage.getItem('r-name')    || '';
+    const phone   = sessionStorage.getItem('r-phone')   || '';
+    const aadhaar = sessionStorage.getItem('r-aadhaar') || '';
+    const upi     = sessionStorage.getItem('r-upi')     || '';
+    const platform= sessionStorage.getItem('r-platform')|| 'swiggy';
+    const wid     = sessionStorage.getItem('r-wid')     || '';
+    const zone    = sessionStorage.getItem('r-zone')    || 'Thiruvananthapuram';
+    const income  = sessionStorage.getItem('r-income')  || '6000';
+    const hours   = sessionStorage.getItem('r-hours')   || '8–10 hours';
+    const workerIdNew = 'WW-2026-KL-' + rand(1000,9999);
+    const zRisk = ZONE_RISK[zone] || 1.0;
+    const recommended = parseInt(income) >= 5000 ? 'standard' : 'basic';
+    const premiumEst = Math.round(PLAN_CONFIG[recommended].premium * zRisk);
+
+    content.innerHTML = `
+      <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px;font-family:var(--mono);font-size:11px;line-height:2;color:var(--text2)">
+        <span style="color:var(--accent)">Name:</span> ${name}<br>
+        <span style="color:var(--accent)">Phone:</span> ${phone} | <span style="color:var(--accent)">UPI:</span> ${upi}<br>
+        <span style="color:var(--accent)">Platform:</span> ${platform} (${wid})<br>
+        <span style="color:var(--accent)">Zone:</span> ${zone} | <span style="color:var(--accent)">Income:</span> ₹${parseInt(income).toLocaleString()}/week<br>
+        <span style="color:var(--accent)">Worker ID:</span> ${workerIdNew}<br>
+        <span style="color:var(--accent)">Recommended Plan:</span> ${recommended.toUpperCase()} · ₹${premiumEst}/week<br>
+        <span style="color:var(--accent)">Zone Risk Score:</span> ${zRisk.toFixed(2)}×
+      </div>
+      <div id="r-err4" class="err"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="renderRegStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="submitRegistration('${name}','${phone}','${aadhaar}','${upi}','${platform}','${wid}','${zone}','${income}','${hours}','${workerIdNew}')">✓ Register Worker</button>
+      </div>`;
+  }
+  updateRegPreview();
+}
+
+function updateRegPreview() {
+  // Save to sessionStorage
+  ['name','phone','aadhaar','upi','platform','wid','zone','income','hours'].forEach(k => {
+    const el = document.getElementById('r-' + k);
+    if (el) sessionStorage.setItem('r-' + k, el.value);
+  });
+
+  const name   = sessionStorage.getItem('r-name') || '';
+  const zone   = sessionStorage.getItem('r-zone') || 'Thiruvananthapuram';
+  const income = sessionStorage.getItem('r-income') || '';
+  const platform = sessionStorage.getItem('r-platform') || '';
+
+  const preview = document.getElementById('reg-preview');
+  if (!preview || !name) return;
+  const zRisk = ZONE_RISK[zone] || 1.0;
+  const recommended = parseInt(income) >= 5000 ? 'standard' : 'basic';
+  const premium = Math.round(PLAN_CONFIG[recommended].premium * zRisk);
+  preview.innerHTML = `
+    <div style="text-align:center;padding:8px 0">
+      <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#008A6A,#00E5B5);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#03080F;margin:0 auto 8px;font-family:var(--mono)">${name.slice(0,2).toUpperCase()||'??'}</div>
+      <div style="font-size:14px;font-weight:700">${name}</div>
+      <div style="font-size:10px;color:var(--text2);margin-top:2px">${platform||'—'} · ${zone}</div>
+    </div>
+    <div class="sig-row"><span class="sig-name" style="font-size:10px">Zone Risk</span><span style="font-size:10px;font-family:var(--mono);color:var(--gold)">${zRisk.toFixed(2)}×</span></div>
+    <div class="sig-row"><span class="sig-name" style="font-size:10px">Est. Premium</span><span style="font-size:10px;font-family:var(--mono);color:var(--accent)">₹${premium}/week</span></div>
+    <div class="sig-row"><span class="sig-name" style="font-size:10px">Recommended</span><span style="font-size:10px;font-family:var(--mono)">${recommended.toUpperCase()}</span></div>`;
+
+  // Zone map
+  const zoneMap = document.getElementById('zone-map');
+  if (zoneMap) {
+    zoneMap.innerHTML = Object.entries(ZONE_RISK).map(([z, r]) => `
+      <div class="zone-card ${z===zone?'selected':''}" onclick="document.getElementById('r-zone')&&(document.getElementById('r-zone').value='${z}')&&updateRegPreview()">
+        <div class="zone-name">${z}</div>
+        <div class="zone-risk" style="color:${r>1.2?'var(--red)':r>1.05?'var(--warn)':'var(--success)'}">${r.toFixed(2)}×</div>
+      </div>`).join('');
+  }
+}
+
+function regNext(step) {
+  if (step === 1) {
+    const name = val('r-name'), phone = val('r-phone'), aadhaar = val('r-aadhaar');
+    if (!name) { el('r-err1', 'Name is required'); return; }
+    if (phone.length < 10) { el('r-err1', 'Valid phone required'); return; }
+    if (aadhaar.length !== 4) { el('r-err1', 'Last 4 Aadhaar digits required'); return; }
+    el('r-err1', '');
+  } else if (step === 2) {
+    if (!val('r-wid')) { el('r-err2', 'Platform Worker ID required'); return; }
+    el('r-err2', '');
+  } else if (step === 3) {
+    if (!val('r-income') || parseInt(val('r-income')) < 100) { el('r-err3', 'Valid weekly income required'); return; }
+    el('r-err3', '');
+  }
+  renderRegStep(step + 1);
+}
+
+async function submitRegistration(name, phone, aadhaar, upi, platform, wid, zone, income, hours, workerId) {
+  const workerData = {
+    id: workerId, name, phone, aadhaar_last4: aadhaar, upi,
+    platform, platform_worker_id: wid, zone, state: 'Kerala',
+    weekly_income: parseInt(income), daily_hours: hours,
+    trust_score: 50, verified: { aadhaar: false, platform: false, selfie: false },
+    registered_at: new Date().toISOString(), active: true,
+    zone_risk: ZONE_RISK[zone] || 1.0
+  };
+  try {
+    await DB.put('workers', workerData);
+    showToast(`Worker ${name} registered · ID: ${workerId}`);
+    el('r-err4', '');
+    // Show success
+    document.getElementById('reg-step-content').innerHTML = `
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <div class="alert-body">
+          <p>Worker registered successfully!</p>
+          <span>ID: ${workerId} · Saved to database · Next: Complete verification</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="nav('verify')">→ Verify Identity</button>
+        <button class="btn btn-secondary" onclick="currentRegStep=1;renderRegStep(1)">Register Another</button>
+      </div>`;
+    sessionStorage.clear();
+    currentRegStep = 1;
+  } catch(e) {
+    el('r-err4', 'Registration failed: ' + e.message);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  VERIFICATION
+// ══════════════════════════════════════════════════════
+function renderVerifyPage() {
+  const tabs = document.getElementById('verify-worker-tabs');
+  if (tabs) {
+    tabs.innerHTML = Object.entries(WORKERS).map(([k, w]) => `
+      <div class="wtab ${k===activeWorker?'active':''}" onclick="activeWorker='${k}';renderVerifyPage()">${w.name}</div>`).join('');
+  }
+  updateVerifyStatus();
+  renderVerifiedList();
+  // Pre-fill worker ID
+  const widInp = document.getElementById('v-wid');
+  if (widInp) widInp.value = WORKERS[activeWorker].id;
+}
+
+function updateVerifyStatus() {
+  const w = WORKERS[activeWorker];
+  const v = w.verified;
+  const statusCard = document.getElementById('verify-status-card');
+  if (!statusCard) return;
+
+  const steps = [
+    { key: 'aadhaar', label: 'Aadhaar OTP', icon: '🪪', done: v.aadhaar },
+    { key: 'platform', label: 'Platform ID', icon: '📱', done: v.platform },
+    { key: 'selfie', label: 'Liveness Check', icon: '📷', done: v.selfie },
+  ];
+  const allDone = Object.values(v).every(Boolean);
+  statusCard.innerHTML = `
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:11px;color:var(--text2);font-family:var(--mono);margin-bottom:4px">TRUST SCORE</div>
+      <div style="font-size:36px;font-weight:800;font-family:var(--mono);color:${w.trust_score>=75?'var(--success)':w.trust_score>=50?'var(--gold)':'var(--red)'}">${w.trust_score}</div>
+      <span class="badge ${allDone?'bg-green':'bg-yellow'}">${allDone?'Fully Verified':'Partial'}</span>
+    </div>
+    ${steps.map(s => `
+      <div class="vstep">
+        <div class="vs-icon" style="background:${s.done?'rgba(0,212,122,0.12)':'rgba(245,196,0,0.1)'}">
+          ${s.done?'✅':s.icon}
+        </div>
+        <div class="vs-info"><div class="vs-title">${s.label}</div><div class="vs-desc">${s.done?'Verified':'Pending'}</div></div>
+        <span class="vs-status" style="color:${s.done?'var(--success)':'var(--text3)'}">${s.done?'✓ Done':'—'}</span>
+      </div>`).join('')}
+    ${allDone?'<div class="alert alert-success" style="margin-top:8px"><span class="alert-icon">🎉</span><div class="alert-body"><p>All verified! Loan eligible</p><span>Trust score: '+w.trust_score+' · Green Tier</span></div></div>':''}`;
+
+  // Update badges on forms
+  ['aadhaar','platform','selfie'].forEach(layer => {
+    const badge = document.getElementById('v-' + layer + '-badge');
+    if (badge) {
+      badge.textContent = v[layer] ? 'Verified ✓' : 'Pending';
+      badge.className = 'badge ' + (v[layer] ? 'bg-green' : 'bg-yellow');
+    }
+  });
+}
+
+async function renderVerifiedList() {
+  const w = WORKERS[activeWorker];
+  const vers = await DB.getAll('verifications');
+  const workerVers = vers.filter(v => v.worker_id === w.id);
+  const listDiv = document.getElementById('verified-workers-list');
+  if (!listDiv) return;
+
+  const totalVerified = Object.values(WORKERS).filter(w => Object.values(w.verified).every(Boolean)).length;
+  el('v-count-badge', totalVerified.toString());
+
+  if (workerVers.length === 0) {
+    listDiv.innerHTML = `<div style="font-size:11px;color:var(--text3);text-align:center;padding:12px;font-family:var(--mono)">No verification events yet for ${w.name}</div>`;
+    return;
+  }
+  listDiv.innerHTML = workerVers.slice(-6).reverse().map(v => `
+    <div class="sig-row">
+      <span class="sig-dot" style="background:${v.status==='verified'?'var(--success)':'var(--red)'}"></span>
+      <span class="sig-name" style="font-size:11px">${v.layer}</span>
+      <span style="font-size:10px;color:var(--text2);font-family:var(--mono)">${new Date(v.timestamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
+    </div>`).join('');
+}
+
+function simulateSelfie() {
+  selfieCapture = true;
+  const btn = document.getElementById('v-selfie-btn');
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  const area = document.querySelector('#v-selfie-card .fg+div');
+  showToast('Selfie captured · Liveness token generated');
+  const cap = document.querySelector('#v-selfie-card div[style*="border-radius:8px"]');
+  if (cap) cap.innerHTML = '<div style="font-size:28px">✅</div><div style="font-size:11px;color:var(--success);margin-top:4px">Selfie captured · Liveness OK</div>';
+}
+
+async function verifyAadhaar() {
+  const wid = val('v-wid') || WORKERS[activeWorker].id;
+  const aadhaar = val('v-aadhar-n');
+  const otp = val('v-otp');
+  if (!aadhaar || aadhaar.length !== 4) { el('v-aadhaar-err', 'Enter 4-digit Aadhaar suffix'); return; }
+  if (otp !== '483921') { el('v-aadhaar-err', 'Invalid OTP. Demo OTP is 483921'); return; }
+  el('v-aadhaar-err', '');
+
+  // Update worker
+  const w = Object.values(WORKERS).find(w => w.id === wid) || WORKERS[activeWorker];
+  w.verified.aadhaar = true;
+  if (w.trust_score < 65) w.trust_score = 65;
+
+  await DB.put('verifications', { worker_id: wid, layer: 'aadhaar', status: 'verified', timestamp: Date.now(), details: { aadhaar_suffix: aadhaar } });
+  await DB.put('workers', { ...w, id: w.id });
+
+  showToast('Aadhaar verified via UIDAI · Saved to DB');
+  updateVerifyStatus();
+  renderVerifiedList();
+}
+
+async function verifyPlatform() {
+  const wid = val('v-wid') || WORKERS[activeWorker].id;
+  const pid = val('v-pid');
+  const email = val('v-email');
+  if (!pid) { el('v-platform-err', 'Platform Worker ID required'); return; }
+  if (!email || !email.includes('@')) { el('v-platform-err', 'Valid email required'); return; }
+  el('v-platform-err', '');
+
+  const w = Object.values(WORKERS).find(w => w.id === wid) || WORKERS[activeWorker];
+  w.verified.platform = true;
+  if (w.trust_score < 75) w.trust_score = 75;
+
+  await DB.put('verifications', { worker_id: wid, layer: 'platform', status: 'verified', timestamp: Date.now(), details: { platform_id: pid, email } });
+  await DB.put('workers', { ...w, id: w.id });
+
+  showToast('Platform verified · Saved to DB');
+  updateVerifyStatus();
+  renderVerifiedList();
+}
+
+async function verifySelfie() {
+  if (!selfieCapture) { el('v-selfie-err', 'Capture selfie first'); return; }
+  const wid = val('v-wid') || WORKERS[activeWorker].id;
+  const w = Object.values(WORKERS).find(w => w.id === wid) || WORKERS[activeWorker];
+  w.verified.selfie = true;
+  const allDone = Object.values(w.verified).every(Boolean);
+  if (allDone) w.trust_score = 94;
+  else if (w.trust_score < 80) w.trust_score = 80;
+
+  await DB.put('verifications', { worker_id: wid, layer: 'selfie', status: 'verified', timestamp: Date.now(), details: { liveness: true, face_match: 0.97, deepfake: false } });
+  await DB.put('workers', { ...w, id: w.id });
+
+  selfieCapture = false;
+  el('v-selfie-err', '');
+  showToast(allDone ? '🎉 All 3 layers verified! Loan eligible!' : 'Selfie verified · Saved to DB');
+  updateVerifyStatus();
+  renderVerifiedList();
+}
+
+// ══════════════════════════════════════════════════════
+//  POLICY
+// ══════════════════════════════════════════════════════
+function renderPolicyPage() {
+  const tabs = document.getElementById('policy-worker-tabs');
+  if (tabs) {
+    tabs.innerHTML = Object.entries(WORKERS).map(([k,w]) => `
+      <div class="wtab ${k===activeWorker?'active':''}" onclick="activeWorker='${k}';renderPolicyPage()">${w.name}</div>`).join('');
+  }
+
+  const w = WORKERS[activeWorker];
+  const zRisk = ZONE_RISK[w.zone] || 1.0;
+
+  const plans = document.getElementById('plan-cards');
+  if (plans) {
+    plans.innerHTML = Object.entries(PLAN_CONFIG).map(([key, cfg]) => {
+      const premium = Math.round(cfg.premium * zRisk);
+      const active = w.plan === key;
+      return `
+        <div class="card" style="${active?'border-color:var(--accent);background:rgba(0,229,181,0.04)':''}">
+          <div class="card-hd">
+            <div><div class="card-title">${cfg.label}</div><div class="card-sub">₹${premium}/week</div></div>
+            <span class="badge ${key==='pro'?'bg-purple':key==='standard'?'bg-accent':'bg-blue'}">${key.toUpperCase()}</span>
+          </div>
+          <div style="font-size:28px;font-weight:800;font-family:var(--mono);color:var(--accent);margin-bottom:8px">₹${cfg.coverage.toLocaleString()}</div>
+          <div style="font-size:10px;color:var(--text2);margin-bottom:3px">per disruption</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.8;margin-bottom:12px">
+            ✓ Payout in ${cfg.payout_hrs}h<br>
+            ✓ 5 trigger types<br>
+            ${key !== 'basic' ? '✓ Advance loan eligible<br>' : ''}
+            ${key === 'pro' ? '✓ Priority fraud review<br>' : ''}
+          </div>
+          ${active
+            ? `<span class="badge bg-green" style="width:100%;justify-content:center">● Active Plan</span>`
+            : `<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="selectPlan('${key}',${premium})">Select ${cfg.label}</button>`}
+        </div>`;}).join('');
+  }
+
+  // Show active policy
+  const policyCard = document.getElementById('policy-active-card');
+  const policyDetails = document.getElementById('policy-details');
+  if (w.plan && policyCard && policyDetails) {
+    policyCard.style.display = 'block';
+    const cfg = PLAN_CONFIG[w.plan];
+    const premium = Math.round(cfg.premium * zRisk);
+    policyDetails.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="metric" style="padding:10px 12px"><div class="metric-lbl">Policy ID</div><div style="font-size:12px;font-family:var(--mono);color:var(--accent)">${w.policy||'—'}</div></div>
+        <div class="metric" style="padding:10px 12px"><div class="metric-lbl">Coverage</div><div style="font-size:16px;font-weight:700;font-family:var(--mono)">₹${cfg.coverage.toLocaleString()}</div></div>
+        <div class="metric" style="padding:10px 12px"><div class="metric-lbl">Premium</div><div style="font-size:16px;font-weight:700;font-family:var(--mono)">₹${premium}/wk</div></div>
+      </div>`;
+  } else if (policyCard) {
+    policyCard.style.display = 'none';
+  }
+}
+
+async function selectPlan(plan, premium) {
+  const w = WORKERS[activeWorker];
+  w.plan = plan;
+  const policyId = 'WW-POL-' + new Date().getFullYear() + '-' + rand(1000,9999);
+  w.policy = policyId;
+
+  await DB.put('policies', {
+    id: policyId, worker_id: w.id, plan, coverage: PLAN_CONFIG[plan].coverage,
+    premium, active: true, created_at: new Date().toISOString(),
+    renewal_at: new Date(Date.now() + 7*86400000).toISOString()
+  });
+  await DB.put('workers', { ...w, id: w.id });
+
+  showToast(`${PLAN_CONFIG[plan].label} plan activated for ${w.name} · Saved to DB`);
+  renderPolicyPage();
+}
+
+// ══════════════════════════════════════════════════════
+//  LOAN
+// ══════════════════════════════════════════════════════
+async function renderLoanPage() {
+  const tabs = document.getElementById('loan-worker-tabs');
+  if (tabs) {
+    tabs.innerHTML = Object.entries(WORKERS).map(([k,w]) => `
+      <div class="wtab ${k===activeWorker?'active':''}" onclick="activeWorker='${k}';renderLoanPage()">${w.name}</div>`).join('');
+  }
+  const w = WORKERS[activeWorker];
+  const v = w.verified;
+  const checks = {
+    'Aadhaar Verified':     v.aadhaar,
+    'Platform Verified':    v.platform,
+    'Selfie Verified':      v.selfie,
+    'Trust Score ≥ 70':     w.trust_score >= 70,
+    'Policy Active':        !!w.plan,
+    'No Outstanding Loans': true,
+    'Earnings History':     w.weekly_income > 0,
+  };
+  const eligible = Object.values(checks).every(Boolean);
+  const maxLoan = Math.round(w.weekly_income * 0.75);
+
+  const checksDiv = document.getElementById('loan-checks');
+  if (checksDiv) {
+    checksDiv.innerHTML = Object.entries(checks).map(([label, ok]) => `
+      <div class="sig-row">
+        <span class="sig-dot" style="background:${ok?'var(--success)':'var(--red)'}"></span>
+        <span class="sig-name" style="font-size:11px">${label}</span>
+        <span style="font-size:10px;font-family:var(--mono);color:${ok?'var(--success)':'var(--red)'}"> ${ok?'✓':'✗'}</span>
+      </div>`).join('');
+  }
+
+  const eligDiv = document.getElementById('loan-eligibility-check');
+  if (eligDiv) {
+    eligDiv.innerHTML = eligible
+      ? `<div class="alert alert-success"><span class="alert-icon">✅</span><div class="alert-body"><p>${w.name} is eligible</p><span>Max loan: ₹${maxLoan} · Zero interest · 7-day repayment</span></div></div>`
+      : `<div class="alert alert-danger"><span class="alert-icon">❌</span><div class="alert-body"><p>Not eligible yet</p><span>Complete all verification steps first</span></div></div>`;
+  }
+
+  const applyBtn = document.getElementById('loan-apply-btn');
+  if (applyBtn) { applyBtn.disabled = !eligible; applyBtn.style.opacity = eligible ? '1' : '0.5'; }
+
+  // Active loans
+  const loans = await DB.getAll('loans');
+  const workerLoans = loans.filter(l => l.worker_id === w.id);
+  const loansDiv = document.getElementById('active-loans-list');
+  if (loansDiv) {
+    if (workerLoans.length === 0) {
+      loansDiv.innerHTML = `<div style="font-size:11px;color:var(--text3);text-align:center;padding:12px;font-family:var(--mono)">No loans yet</div>`;
+    } else {
+      loansDiv.innerHTML = workerLoans.slice(-3).reverse().map(l => `
+        <div class="sig-row">
+          <span class="sig-name" style="font-size:11px">${l.id}</span>
+          <span style="font-size:11px;font-family:var(--mono);color:${l.status==='disbursed'?'var(--accent)':'var(--text2)'}">₹${l.amount}</span>
+          <span class="badge ${l.status==='disbursed'?'bg-accent':'bg-green'}" style="font-size:8px">${l.status}</span>
+        </div>`).join('');
+    }
+  }
+}
+
+async function applyLoan() {
+  const w = WORKERS[activeWorker];
+  const amount = parseInt(val('loan-amount'));
+  const repay = val('loan-repay');
+  const maxLoan = Math.round(w.weekly_income * 0.75);
+
+  if (amount < 100) { el('loan-err', 'Minimum loan amount is ₹100'); return; }
+  if (amount > 5000) { el('loan-err', 'Maximum loan amount is ₹5,000'); return; }
+  if (amount > maxLoan) { el('loan-err', `Max allowed: ₹${maxLoan} (75% of weekly income)`); return; }
+
+  // Eligibility
+  const allVerified = Object.values(w.verified).every(Boolean);
+  if (!allVerified) { el('loan-err', 'Complete all 3 verification layers first'); return; }
+  if (w.trust_score < 70) { el('loan-err', `Trust score ${w.trust_score} — minimum 70 required`); return; }
+
+  el('loan-err', '');
+  const loanId = 'WW-LN-' + new Date().getFullYear() + '-' + rand(1000,9999);
+  const eta = rand(3,8);
+
+  await DB.put('loans', {
+    id: loanId, worker_id: w.id, amount, status: 'disbursed',
+    repayment_method: repay, disbursed_at: new Date().toISOString(),
+    repayment_due: new Date(Date.now() + 7*86400000).toISOString(),
+    interest: 0, processing_fee: 0
+  });
+
+  const resultCard = document.getElementById('loan-result-card');
+  const resultContent = document.getElementById('loan-result-content');
+  if (resultCard && resultContent) {
+    resultCard.style.display = 'block';
+    resultContent.innerHTML = `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:36px;font-weight:800;font-family:var(--mono);color:var(--gold)">₹${amount.toLocaleString()}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px">Disbursed to ${w.upi}</div>
+        <div style="font-size:10px;color:var(--accent);margin-top:6px;font-family:var(--mono)">ETA: ${eta} minutes</div>
+      </div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Loan ID</span><span style="font-size:10px;font-family:var(--mono);color:var(--text2)">${loanId}</span></div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Interest</span><span style="font-size:11px;font-family:var(--mono);color:var(--success)">₹0 (Zero)</span></div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Repayment</span><span style="font-size:10px;color:var(--text2)">${repay.replace(/_/g,' ')}</span></div>`;
+  }
+  showToast(`₹${amount} loan disbursed to ${w.name} · Saved to DB`);
+  renderLoanPage();
+}
+
+// ══════════════════════════════════════════════════════
+//  CLAIMS
+// ══════════════════════════════════════════════════════
+async function renderClaimsPage() {
+  const tabs = document.getElementById('claims-worker-tabs');
+  if (tabs) {
+    tabs.innerHTML = Object.entries(WORKERS).map(([k,w]) => `
+      <div class="wtab ${k===activeWorker?'active':''}" onclick="activeWorker='${k}';renderClaimsPage()">${w.name}</div>`).join('');
+  }
+  refreshClaimsList();
+}
+
+async function triggerClaim() {
+  const w = WORKERS[activeWorker];
+  if (!w.plan) { el('claim-err', 'No active policy — purchase a plan first'); return; }
+
+  const type = val('claim-type');
+  const sensors = {
+    gps:   document.getElementById('s-gps')?.checked,
+    cell:  document.getElementById('s-cell')?.checked,
+    app:   document.getElementById('s-app')?.checked,
+    peer:  document.getElementById('s-peer')?.checked,
+    vpn:   document.getElementById('s-vpn')?.checked,
+    honey: document.getElementById('s-honey')?.checked,
+  };
+
+  const result = fraudScore(sensors);
+  const plan = PLAN_CONFIG[w.plan];
+  let payout = 0, status = 'held';
+  if (result.tier === 'green') { payout = plan.coverage; status = 'approved'; }
+  else if (result.tier === 'yellow') { payout = Math.round(plan.coverage * 0.5); status = 'soft_review'; }
+
+  const claimId = 'WW-CLM-' + rand(1000,9999);
+  await DB.put('claims', {
+    worker_id: w.id, disruption_type: type, fraud_score: result.score,
+    fraud_tier: result.tier, status, gross_payout: plan.coverage,
+    net_payout: payout, created_at: new Date().toISOString(), claim_ref: claimId
+  });
+
+  // Update fraud UI
+  el('claim-score', result.score.toString());
+  document.getElementById('claim-score').style.color = result.tier==='green'?'var(--success)':result.tier==='yellow'?'var(--gold)':'var(--red)';
+  el('claim-tier', result.tier === 'green' ? '✅ Green — Auto-Approved' : result.tier === 'yellow' ? '⚠️ Yellow — Soft Review' : '❌ Red — Held');
+
+  const sigsDiv = document.getElementById('fraud-signals');
+  if (sigsDiv) {
+    sigsDiv.innerHTML = result.checks.map((c, i) => `
+      <div class="sig-row">
+        <span class="sig-n">${i+1}</span>
+        <span class="sig-name" style="font-size:11px">${c.name}</span>
+        <span class="sig-dot" style="background:${c.pass?'var(--success)':'var(--red)'}"></span>
+      </div>`).join('');
+  }
+
+  // Result card
+  const resultCard = document.getElementById('claim-result-card');
+  const resultContent = document.getElementById('claim-result-content');
+  const resultBadge = document.getElementById('claim-result-badge');
+  if (resultCard && resultContent && resultBadge) {
+    resultCard.style.display = 'block';
+    resultBadge.textContent = status;
+    resultBadge.className = 'badge ' + (status==='approved'?'bg-green':status==='soft_review'?'bg-yellow':'bg-red');
+    resultContent.innerHTML = `
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Claim Ref</span><span style="font-size:10px;font-family:var(--mono);color:var(--text2)">${claimId}</span></div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Disruption</span><span style="font-size:11px">${TRIGGERS[type]?.icon} ${TRIGGERS[type]?.label}</span></div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Fraud Score</span><span style="font-size:13px;font-weight:700;font-family:var(--mono);color:${result.tier==='green'?'var(--success)':'var(--red)'}">${result.score}</span></div>
+      <div class="sig-row"><span class="sig-name" style="font-size:11px">Payout</span><span style="font-size:14px;font-weight:700;font-family:var(--mono);color:var(--accent)">₹${payout.toLocaleString()}</span></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--text2)">${status==='approved'?`Paid to ${w.upi} in ${plan.payout_hrs}h`:status==='soft_review'?'₹'+Math.round(plan.coverage*0.5)+' instant + review':'Manual review required'}</div>`;
+  }
+
+  el('claim-err', '');
+  showToast(`Claim ${claimId} ${status} · ₹${payout} payout`);
+  refreshClaimsList();
+}
+
+async function refreshClaimsList() {
+  const w = WORKERS[activeWorker];
+  const claims = await DB.getAll('claims');
+  const workerClaims = claims.filter(c => c.worker_id === w.id).reverse().slice(0, 6);
+  const div = document.getElementById('all-claims-list');
+  if (!div) return;
+  if (workerClaims.length === 0) {
+    div.innerHTML = `<div style="font-size:11px;color:var(--text3);text-align:center;padding:12px;font-family:var(--mono)">No claims yet</div>`;
+  } else {
+    div.innerHTML = workerClaims.map(c => `
+      <div class="sig-row">
+        <span class="sig-name" style="font-size:11px">${TRIGGERS[c.disruption_type]?.label||c.disruption_type}</span>
+        <span style="font-size:11px;font-family:var(--mono);color:${c.status==='approved'?'var(--success)':'var(--text2)'}">₹${c.net_payout}</span>
+        <span class="badge ${c.status==='approved'?'bg-green':c.status==='soft_review'?'bg-yellow':'bg-red'}" style="font-size:8px">${c.status}</span>
+      </div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  FRAUD SIMULATOR
+// ══════════════════════════════════════════════════════
+const ATTACKS = {
+  clean:   { score: 94, tier: 'Green — Auto-Approved', tc: 'var(--success)', sigs: [{n:'GPS',ok:true},{n:'Cell Tower',ok:true},{n:'App Active',ok:true},{n:'VPN',ok:true},{n:'Peers',ok:true},{n:'Honeypot',ok:true}] },
+  gps:     { score: 74, tier: 'Yellow — Soft Review',  tc: 'var(--gold)',    sigs: [{n:'GPS',ok:false},{n:'Cell Tower',ok:true},{n:'App Active',ok:true},{n:'VPN',ok:true},{n:'Peers',ok:true},{n:'Honeypot',ok:true}] },
+  vpn:     { score: 55, tier: 'Yellow — Manual Review', tc: 'var(--warn)',   sigs: [{n:'GPS',ok:true},{n:'Cell Tower',ok:false},{n:'App Active',ok:true},{n:'VPN',ok:false},{n:'Peers',ok:true},{n:'Honeypot',ok:true}] },
+  ring:    { score: 12, tier: 'Red — Circuit Breaker',  tc: 'var(--red)',    sigs: [{n:'GPS',ok:false},{n:'Cell Tower',ok:false},{n:'App Active',ok:false},{n:'VPN',ok:false},{n:'Peers',ok:false},{n:'Honeypot',ok:true}] },
+  honeypot:{ score: 0,  tier: 'Red — Honeypot Trap ⚠️', tc: 'var(--red)',   sigs: [{n:'GPS',ok:false},{n:'Cell Tower',ok:false},{n:'App Active',ok:false},{n:'VPN',ok:false},{n:'Peers',ok:false},{n:'Honeypot',ok:false}] }
+};
+
+function simAttack(type) {
+  const d = ATTACKS[type];
+  el('f-score', d.score.toString());
+  document.getElementById('f-score').style.color = d.tc;
+  el('f-tier', d.tier);
+  document.getElementById('f-tier').style.color = d.tc;
+  el('f-signals', d.sigs.map((s,i) => `
+    <div class="sig-row">
+      <span class="sig-n">${i+1}</span>
+      <span class="sig-name" style="font-size:11px">${s.n}</span>
+      <span class="sig-dot" style="background:${s.ok?'var(--success)':'var(--red)'}"></span>
+      <span style="font-size:10px;font-family:var(--mono);color:${s.ok?'var(--text2)':'var(--red)'}">${s.ok?'PASS':'FAIL'}</span>
+    </div>`).join(''));
+}
+
+// ══════════════════════════════════════════════════════
+//  DATABASE VIEWER
+// ══════════════════════════════════════════════════════
+let currentTable = 'workers';
+
+async function showTable(table) {
+  currentTable = table;
+  document.querySelectorAll('.dbt').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dbt').forEach(t => { if (t.textContent.trim() === table) t.classList.add('active'); });
+  const data = await DB.getAll(table);
+  const raw = document.getElementById('db-raw-view');
+  if (raw) {
+    if (data.length === 0) {
+      raw.textContent = `// ${table} table is empty`;
+    } else {
+      raw.textContent = JSON.stringify(data, null, 2);
+    }
+  }
+}
+
+async function refreshDBView() {
+  const stores = ['workers','policies','claims','loans'];
+  for (const store of stores) {
+    const count = await DB.count(store);
+    const el = document.getElementById('db-count-' + store);
+    if (el) el.textContent = count;
+  }
+  showTable(currentTable);
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+async function init() {
+  try {
+    await DB.open();
+    document.getElementById('db-status-txt').textContent = 'DB Connected ✓';
+
+    // Seed initial workers into DB
+    for (const [key, w] of Object.entries(WORKERS)) {
+      await DB.put('workers', { ...w, id: w.id });
+    }
+
+    // Seed sample policy
+    await DB.put('policies', { id: 'WW-POL-2026-4821', worker_id: WORKERS.arjun.id, plan: 'standard', coverage: 2000, premium: 78, active: true, created_at: new Date(Date.now()-86400000*7).toISOString(), renewal_at: new Date(Date.now()+86400000*0).toISOString() });
+    await DB.put('policies', { id: 'WW-POL-2026-6042', worker_id: WORKERS.aneesh.id, plan: 'basic', coverage: 1000, premium: 50, active: true, created_at: new Date(Date.now()-86400000*5).toISOString(), renewal_at: new Date(Date.now()+86400000*2).toISOString() });
+
+    // Seed sample claims
+    const sampleClaims = [
+      { worker_id: WORKERS.arjun.id, disruption_type: 'rain', fraud_score: 94, fraud_tier: 'green', status: 'approved', gross_payout: 2000, net_payout: 2000, created_at: new Date(Date.now()-86400000*14).toISOString() },
+      { worker_id: WORKERS.arjun.id, disruption_type: 'aqi',  fraud_score: 88, fraud_tier: 'green', status: 'approved', gross_payout: 2000, net_payout: 2000, created_at: new Date(Date.now()-86400000*28).toISOString() },
+      { worker_id: WORKERS.aneesh.id, disruption_type: 'flood', fraud_score: 91, fraud_tier: 'green', status: 'approved', gross_payout: 1000, net_payout: 1000, created_at: new Date(Date.now()-86400000*10).toISOString() },
+    ];
+    for (const c of sampleClaims) await DB.put('claims', c);
+
+    // Seed verifications
+    for (const [key, w] of Object.entries(WORKERS)) {
+      for (const [layer, ok] of Object.entries(w.verified)) {
+        if (ok) await DB.put('verifications', { worker_id: w.id, layer, status: 'verified', timestamp: Date.now() - rand(0, 86400000*5), details: {} });
+      }
+    }
+
+    // Initial renders
+    switchWorker('arjun');
+    renderForecastGrid('dash-fc', 8);
+    renderRegStep(1);
+    simAttack('clean');
+
+    showToast('WageWarden loaded · Kerala workers seeded · DB ready');
+    document.getElementById('db-status-txt').textContent = 'DB Ready · 3 workers';
+  } catch(e) {
+    document.getElementById('db-status-txt').textContent = 'DB Error ⚠️';
+    console.error('DB init error:', e);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
